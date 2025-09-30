@@ -1,0 +1,39 @@
+# Gitignore para o projeto de investimentos
+
+# Backend
+backend/data/*.json
+backend/__pycache__/
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+backend/.env.local
+
+# Frontend
+frontend/temp/
+frontend/cache/
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+*.egg-info/
+dist/
+build/
+.coverage
+.pytest_cache/
+
+# Node (se futuramente usado)
+node_modules/
+npm-debug.log*
