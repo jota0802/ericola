@@ -1,14 +1,38 @@
 // Estado da aplicação
-let carteira = JSON.parse(localStorage.getItem('carteira')) || [];
-let contadorId = parseInt(localStorage.getItem('contadorId')) || 1;
+let carteira = [];
+let contadorId = 1;
 
 // Configurações
 const API_BASE_URL = 'http://localhost:5000/api';
+const USE_API = true; // Mudar para false para usar apenas localStorage
+
+// Dados estáticos para demonstração
+const DADOS_DEMONSTRACAO = {
+    ativos: [
+        {
+            id: 1,
+            nome: 'PETR4',
+            tipo: 'Ação',
+            quantidade: 100,
+            preco_compra: 30.50,
+            preco_atual: 32.50,
+            data_compra: '2024-01-15'
+        },
+        {
+            id: 2,
+            nome: 'HGLG11',
+            tipo: 'FII',
+            quantidade: 50,
+            preco_compra: 160.00,
+            preco_atual: 165.20,
+            data_compra: '2024-02-10'
+        }
+    ]
+};
 
 // Inicialização
 document.addEventListener('DOMContentLoaded', function() {
-    carregarCarteira();
-    atualizarResumo();
+    inicializarApp();
     
     // Evento para Enter nos inputs
     document.addEventListener('keypress', function(e) {
@@ -22,6 +46,30 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+// Função para inicializar a app
+async function inicializarApp() {
+    try {
+        if (USE_API) {
+            // Tentar conectar com a API
+            const response = await fetch(`${API_BASE_URL}/health`);
+            if (response.ok) {
+                console.log('✅ Conectado com a API');
+                await carregarCarteiraAPI();
+            } else {
+                console.log('⚠️ API não disponível, usando dados locais');
+                carregarDadosDemonstracao();
+            }
+        } else {
+            carregarDadosDemonstracao();
+        }
+    } catch (error) {
+        console.log('⚠️ Erro ao conectar com API, usando dados de demonstração');
+        carregarDadosDemonstracao();
+    }
+    
+    atualizarResumo();
+}
 
 // Navegação entre tabs
 function showTab(tabName) {
@@ -45,8 +93,40 @@ function showTab(tabName) {
     }
 }
 
+// Carregar dados da API
+async function carregarCarteiraAPI() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/ativos`);
+        const data = await response.json();
+        
+        if (data.success) {
+            carteira = data.ativos;
+            carregarCarteira();
+        }
+    } catch (error) {
+        console.error('Erro ao carregar carteira da API:', error);
+        carregarDadosDemonstracao();
+    }
+}
+
+// Carregar dados de demonstração
+function carregarDadosDemonstracao() {
+    carteira = DADOS_DEMONSTRACAO.ativos.map(ativo => {
+        const valorTotal = ativo.quantidade * ativo.preco_atual;
+        const valorInvestido = ativo.quantidade * ativo.preco_compra;
+        return {
+            ...ativo,
+            valor_total: valorTotal,
+            valor_investido: valorInvestido,
+            rentabilidade: ((valorTotal - valorInvestido) / valorInvestido) * 100
+        };
+    });
+    carregarCarteira();
+    console.log('🎯 Usando dados de demonstração');
+}
+
 // Gerenciamento da Carteira
-function adicionarAtivo() {
+async function adicionarAtivo() {
     const nome = document.getElementById('ativo-nome').value.trim();
     const tipo = document.getElementById('ativo-tipo').value.trim();
     const quantidade = parseFloat(document.getElementById('ativo-quantidade').value);
@@ -57,32 +137,95 @@ function adicionarAtivo() {
         return;
     }
     
-    const novoAtivo = {
-        id: contadorId++,
-        nome: nome,
-        tipo: tipo,
-        quantidade: quantidade,
-        precoCompra: preco,
-        precoAtual: preco, // Inicialmente igual ao preço de compra
-        dataCompra: new Date().toISOString().split('T')[0]
-    };
-    
-    carteira.push(novoAtivo);
-    salvarDados();
-    carregarCarteira();
-    atualizarResumo();
-    limparFormulario();
-    
-    // Simular busca de preço atual
-    buscarPrecoAtual(novoAtivo.id, novoAtivo.nome, novoAtivo.tipo);
+    try {
+        if (USE_API) {
+            // Adicionar via API
+            const response = await fetch(`${API_BASE_URL}/ativos`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    nome: nome,
+                    tipo: tipo,
+                    quantidade: quantidade,
+                    preco_compra: preco,
+                    data_compra: new Date().toISOString().split('T')[0]
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                await carregarCarteiraAPI();
+                atualizarResumo();
+                limparFormulario();
+                console.log('✅ Ativo adicionado via API');
+            } else {
+                alert('Erro ao adicionar ativo: ' + data.error);
+            }
+        } else {
+            // Adicionar localmente
+            const novoAtivo = {
+                id: contadorId++,
+                nome: nome,
+                tipo: tipo,
+                quantidade: quantidade,
+                preco_compra: preco,
+                preco_atual: preco,
+                data_compra: new Date().toISOString().split('T')[0],
+                valor_total: quantidade * preco,
+                valor_investido: quantidade * preco,
+                rentabilidade: 0
+            };
+            
+            carteira.push(novoAtivo);
+            carregarCarteira();
+            atualizarResumo();
+            limparFormulario();
+            
+            // Simular variação de preço
+            setTimeout(() => {
+                const variacao = (Math.random() * 0.2) - 0.1; // -10% a +10%
+                novoAtivo.preco_atual = novoAtivo.preco_compra * (1 + variacao);
+                novoAtivo.valor_total = novoAtivo.quantidade * novoAtivo.preco_atual;
+                novoAtivo.rentabilidade = ((novoAtivo.valor_total - novoAtivo.valor_investido) / novoAtivo.valor_investido) * 100;
+                carregarCarteira();
+                atualizarResumo();
+            }, 2000);
+        }
+    } catch (error) {
+        console.error('Erro ao adicionar ativo:', error);
+        alert('Erro ao adicionar ativo. Tente novamente.');
+    }
 }
 
-function removerAtivo(id) {
+async function removerAtivo(id) {
     if (confirm('Tem certeza que deseja remover este ativo da carteira?')) {
-        carteira = carteira.filter(ativo => ativo.id !== id);
-        salvarDados();
-        carregarCarteira();
-        atualizarResumo();
+        try {
+            if (USE_API) {
+                const response = await fetch(`${API_BASE_URL}/ativos/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    await carregarCarteiraAPI();
+                    atualizarResumo();
+                    console.log('✅ Ativo removido via API');
+                } else {
+                    alert('Erro ao remover ativo: ' + data.error);
+                }
+            } else {
+                carteira = carteira.filter(ativo => ativo.id !== id);
+                carregarCarteira();
+                atualizarResumo();
+            }
+        } catch (error) {
+            console.error('Erro ao remover ativo:', error);
+            alert('Erro ao remover ativo. Tente novamente.');
+        }
     }
 }
 
@@ -100,9 +243,9 @@ function carregarCarteira() {
     }
     
     lista.innerHTML = carteira.map(ativo => {
-        const valorTotal = ativo.quantidade * ativo.precoAtual;
-        const valorInvestido = ativo.quantidade * ativo.precoCompra;
-        const rentabilidade = ((valorTotal - valorInvestido) / valorInvestido) * 100;
+        const valorTotal = ativo.valor_total || (ativo.quantidade * ativo.preco_atual);
+        const valorInvestido = ativo.valor_investido || (ativo.quantidade * ativo.preco_compra);
+        const rentabilidade = ativo.rentabilidade || (((valorTotal - valorInvestido) / valorInvestido) * 100);
         const lucro = valorTotal - valorInvestido;
         
         return `
@@ -134,29 +277,14 @@ function limparFormulario() {
     document.getElementById('ativo-preco').value = '';
 }
 
-// Simulação de busca de preços atuais
-function buscarPrecoAtual(id, nome, tipo) {
-    // Simular variação de preço entre -10% e +15%
-    setTimeout(() => {
-        const ativo = carteira.find(a => a.id === id);
-        if (ativo) {
-            const variacao = (Math.random() * 0.25) - 0.1; // -10% a +15%
-            ativo.precoAtual = ativo.precoCompra * (1 + variacao);
-            salvarDados();
-            carregarCarteira();
-            atualizarResumo();
-        }
-    }, 2000);
-}
-
 // Atualizar resumo da carteira
 function atualizarResumo() {
     let valorTotal = 0;
     let valorInvestido = 0;
     
     carteira.forEach(ativo => {
-        valorTotal += ativo.quantidade * ativo.precoAtual;
-        valorInvestido += ativo.quantidade * ativo.precoCompra;
+        valorTotal += ativo.valor_total || (ativo.quantidade * ativo.preco_atual);
+        valorInvestido += ativo.valor_investido || (ativo.quantidade * ativo.preco_compra);
     });
     
     const lucroTotal = valorTotal - valorInvestido;
@@ -177,7 +305,6 @@ function atualizarResumo() {
 // Desempenho
 function carregarDesempenho() {
     const tipoFiltro = document.getElementById('tipo-filtro').value;
-    const periodoFiltro = document.getElementById('periodo-filtro').value;
     
     // Filtrar ativos por tipo
     let ativosFiltrados = carteira;
@@ -193,28 +320,35 @@ function carregarDesempenho() {
 }
 
 function calcularResumoPerformance(ativos) {
+    if (ativos.length === 0) {
+        return {
+            valorTotal: 0,
+            valorInvestido: 0,
+            rentabilidadeGeral: 0,
+            melhorAtivo: null,
+            piorAtivo: null,
+            totalAtivos: 0
+        };
+    }
+    
     let valorTotal = 0;
     let valorInvestido = 0;
-    let melhorAtivo = null;
-    let piorAtivo = null;
-    let melhorRentabilidade = -Infinity;
-    let piorRentabilidade = Infinity;
+    let melhorAtivo = ativos[0];
+    let piorAtivo = ativos[0];
     
     ativos.forEach(ativo => {
-        const valorAtual = ativo.quantidade * ativo.precoAtual;
-        const valorCompra = ativo.quantidade * ativo.precoCompra;
-        const rentabilidade = ((valorAtual - valorCompra) / valorCompra) * 100;
+        const vTotal = ativo.valor_total || (ativo.quantidade * ativo.preco_atual);
+        const vInvestido = ativo.valor_investido || (ativo.quantidade * ativo.preco_compra);
+        const rentabilidade = ativo.rentabilidade || (((vTotal - vInvestido) / vInvestido) * 100);
         
-        valorTotal += valorAtual;
-        valorInvestido += valorCompra;
+        valorTotal += vTotal;
+        valorInvestido += vInvestido;
         
-        if (rentabilidade > melhorRentabilidade) {
-            melhorRentabilidade = rentabilidade;
+        if (rentabilidade > (melhorAtivo.rentabilidade || 0)) {
             melhorAtivo = ativo;
         }
         
-        if (rentabilidade < piorRentabilidade) {
-            piorRentabilidade = rentabilidade;
+        if (rentabilidade < (piorAtivo.rentabilidade || 0)) {
             piorAtivo = ativo;
         }
     });
@@ -265,7 +399,7 @@ function exibirResumoPerformance(resumo) {
 }
 
 // Calculadora de Lucros Reais
-function calcularLucroReal() {
+async function calcularLucroReal() {
     const valorInvestido = parseFloat(document.getElementById('valor-investido').value);
     const valorAtual = parseFloat(document.getElementById('valor-atual').value);
     const dataCompra = document.getElementById('data-compra').value;
@@ -276,39 +410,61 @@ function calcularLucroReal() {
         return;
     }
     
-    // Calcular período
-    const dataCompraObj = new Date(dataCompra);
-    const dataAtual = new Date();
-    const diasInvestidos = Math.floor((dataAtual - dataCompraObj) / (1000 * 60 * 60 * 24));
-    const anosInvestidos = diasInvestidos / 365;
-    
-    // Calcular lucro bruto
-    const lucroBruto = valorAtual - valorInvestido;
-    const rentabilidadeBruta = (lucroBruto / valorInvestido) * 100;
-    
-    // Calcular imposto (apenas sobre o lucro)
-    const imposto = lucroBruto > 0 ? lucroBruto * taxaImposto : 0;
-    
-    // Calcular inflação (aproximação IPCA médio 4.5% ao ano)
-    const inflacaoAnual = 0.045;
-    const valorCorrigido = valorInvestido * Math.pow(1 + inflacaoAnual, anosInvestidos);
-    const perdaInflacao = valorCorrigido - valorInvestido;
-    
-    // Lucro real
-    const lucroReal = lucroBruto - imposto - perdaInflacao;
-    const rentabilidadeReal = (lucroReal / valorInvestido) * 100;
-    
-    exibirResultadoCalculo({
-        valorInvestido,
-        valorAtual,
-        lucroBruto,
-        rentabilidadeBruta,
-        imposto,
-        perdaInflacao,
-        lucroReal,
-        rentabilidadeReal,
-        diasInvestidos
-    });
+    try {
+        if (USE_API) {
+            // Usar API para cálculo
+            const response = await fetch(`${API_BASE_URL}/calcular-lucro`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    valor_investido: valorInvestido,
+                    valor_atual: valorAtual,
+                    data_compra: dataCompra,
+                    taxa_imposto: taxaImposto
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                exibirResultadoCalculo(data.resultado);
+            } else {
+                alert('Erro no cálculo: ' + data.error);
+            }
+        } else {
+            // Cálculo local simplificado
+            const dataCompraObj = new Date(dataCompra);
+            const dataAtual = new Date();
+            const diasInvestidos = Math.floor((dataAtual - dataCompraObj) / (1000 * 60 * 60 * 24));
+            const anosInvestidos = diasInvestidos / 365;
+            
+            const lucroBruto = valorAtual - valorInvestido;
+            const rentabilidadeBruta = (lucroBruto / valorInvestido) * 100;
+            const imposto = lucroBruto > 0 ? lucroBruto * taxaImposto : 0;
+            const inflacaoAnual = 0.045;
+            const valorCorrigido = valorInvestido * Math.pow(1 + inflacaoAnual, anosInvestidos);
+            const perdaInflacao = valorCorrigido - valorInvestido;
+            const lucroReal = lucroBruto - imposto - perdaInflacao;
+            const rentabilidadeReal = (lucroReal / valorInvestido) * 100;
+            
+            exibirResultadoCalculo({
+                valor_investido: valorInvestido,
+                valor_atual: valorAtual,
+                lucro_bruto: lucroBruto,
+                rentabilidade_bruta: rentabilidadeBruta,
+                imposto: imposto,
+                perda_inflacao: perdaInflacao,
+                lucro_real: lucroReal,
+                rentabilidade_real: rentabilidadeReal,
+                dias_investidos: diasInvestidos
+            });
+        }
+    } catch (error) {
+        console.error('Erro no cálculo:', error);
+        alert('Erro ao calcular. Tente novamente.');
+    }
 }
 
 function exibirResultadoCalculo(resultado) {
@@ -318,17 +474,17 @@ function exibirResultadoCalculo(resultado) {
         <h3>Resultado do Cálculo</h3>
         <div class="result-item">
             <span class="result-label">Valor Investido:</span>
-            <span class="result-value">R$ ${resultado.valorInvestido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+            <span class="result-value">R$ ${resultado.valor_investido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
         </div>
         <div class="result-item">
             <span class="result-label">Valor Atual:</span>
-            <span class="result-value">R$ ${resultado.valorAtual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+            <span class="result-value">R$ ${resultado.valor_atual.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
         </div>
         <div class="result-item">
             <span class="result-label">Lucro Bruto:</span>
-            <span class="result-value ${resultado.lucroBruto >= 0 ? 'positive' : 'negative'}">
-                R$ ${resultado.lucroBruto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} 
-                (${resultado.rentabilidadeBruta.toFixed(2)}%)
+            <span class="result-value ${resultado.lucro_bruto >= 0 ? 'positive' : 'negative'}">
+                R$ ${resultado.lucro_bruto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} 
+                (${resultado.rentabilidade_bruta.toFixed(2)}%)
             </span>
         </div>
         <div class="result-item">
@@ -337,23 +493,23 @@ function exibirResultadoCalculo(resultado) {
         </div>
         <div class="result-item">
             <span class="result-label">Perda por Inflação:</span>
-            <span class="result-value negative">- R$ ${resultado.perdaInflacao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+            <span class="result-value negative">- R$ ${resultado.perda_inflacao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
         </div>
         <div class="result-item" style="border-top: 2px solid #87CEFA; padding-top: 15px; margin-top: 15px;">
             <span class="result-label"><strong>Lucro Real:</strong></span>
-            <span class="result-value ${resultado.lucroReal >= 0 ? 'positive' : 'negative'}">
-                <strong>R$ ${resultado.lucroReal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} 
-                (${resultado.rentabilidadeReal.toFixed(2)}%)</strong>
+            <span class="result-value ${resultado.lucro_real >= 0 ? 'positive' : 'negative'}">
+                <strong>R$ ${resultado.lucro_real.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} 
+                (${resultado.rentabilidade_real.toFixed(2)}%)</strong>
             </span>
         </div>
         <div class="result-item">
             <span class="result-label">Período de Investimento:</span>
-            <span class="result-value">${resultado.diasInvestidos} dias</span>
+            <span class="result-value">${resultado.dias_investidos} dias</span>
         </div>
     `;
 }
 
-// Recomendações de Alocação
+// Recomendações de Alocação (versão simplificada)
 function gerarRecomendacoes() {
     const perfil = document.getElementById('perfil-investidor').value;
     const container = document.getElementById('recomendacoes-alocacao');
@@ -368,9 +524,29 @@ function gerarRecomendacoes() {
         return;
     }
     
-    const recomendacoes = obterRecomendacoesPorPerfil(perfil);
+    const recomendacoes = {
+        conservador: [
+            { categoria: 'Renda Fixa', descricao: 'CDBs, Tesouro Direto, LCIs', porcentagem: 70 },
+            { categoria: 'Fundos Imobiliários', descricao: 'FIIs para diversificação', porcentagem: 20 },
+            { categoria: 'Ações', descricao: 'Ações de empresas consolidadas', porcentagem: 10 }
+        ],
+        moderado: [
+            { categoria: 'Renda Fixa', descricao: 'Base sólida conservadora', porcentagem: 50 },
+            { categoria: 'Ações', descricao: 'Empresas estabelecidas', porcentagem: 30 },
+            { categoria: 'FIIs', descricao: 'Fundos imobiliários', porcentagem: 15 },
+            { categoria: 'Alternativos', descricao: 'ETFs e outros', porcentagem: 5 }
+        ],
+        arrojado: [
+            { categoria: 'Ações', descricao: 'Crescimento e value', porcentagem: 50 },
+            { categoria: 'Renda Fixa', descricao: 'Base mínima', porcentagem: 25 },
+            { categoria: 'Alternativos', descricao: 'ETFs, criptos, REITs', porcentagem: 15 },
+            { categoria: 'FIIs', descricao: 'Renda passiva', porcentagem: 10 }
+        ]
+    };
     
-    container.innerHTML = recomendacoes.map(rec => `
+    const recsParaPerfil = recomendacoes[perfil] || [];
+    
+    container.innerHTML = recsParaPerfil.map(rec => `
         <div class="recommendation-item">
             <h4>${rec.categoria}</h4>
             <p>${rec.descricao}</p>
@@ -382,131 +558,4 @@ function gerarRecomendacoes() {
             </div>
         </div>
     `).join('');
-}
-
-function obterRecomendacoesPorPerfil(perfil) {
-    const recomendacoes = {
-        conservador: [
-            {
-                categoria: 'Renda Fixa',
-                descricao: 'CDBs, Tesouro Direto, LCIs - Baixo risco e rentabilidade previsível',
-                porcentagem: 70
-            },
-            {
-                categoria: 'Fundos Imobiliários',
-                descricao: 'FIIs - Diversificação com renda passiva',
-                porcentagem: 20
-            },
-            {
-                categoria: 'Ações',
-                descricao: 'Ações de empresas consolidadas - Crescimento moderado',
-                porcentagem: 10
-            }
-        ],
-        moderado: [
-            {
-                categoria: 'Renda Fixa',
-                descricao: 'Base sólida com títulos conservadores',
-                porcentagem: 50
-            },
-            {
-                categoria: 'Ações',
-                descricao: 'Ações de empresas estabelecidas',
-                porcentagem: 30
-            },
-            {
-                categoria: 'Fundos Imobiliários',
-                descricao: 'FIIs para diversificação',
-                porcentagem: 15
-            },
-            {
-                categoria: 'Ativos Alternativos',
-                descricao: 'ETFs, fundos multimercado',
-                porcentagem: 5
-            }
-        ],
-        arrojado: [
-            {
-                categoria: 'Ações',
-                descricao: 'Ações de crescimento e value investing',
-                porcentagem: 50
-            },
-            {
-                categoria: 'Renda Fixa',
-                descricao: 'Base mínima para estabilidade',
-                porcentagem: 25
-            },
-            {
-                categoria: 'Ativos Alternativos',
-                descricao: 'ETFs internacionais, criptomoedas, REITs',
-                porcentagem: 15
-            },
-            {
-                categoria: 'Fundos Imobiliários',
-                descricao: 'FIIs para renda passiva',
-                porcentagem: 10
-            }
-        ]
-    };
-    
-    return recomendacoes[perfil] || [];
-}
-
-// Persistência de dados
-function salvarDados() {
-    localStorage.setItem('carteira', JSON.stringify(carteira));
-    localStorage.setItem('contadorId', contadorId.toString());
-}
-
-// Adicionar event listeners para filtros
-document.addEventListener('DOMContentLoaded', function() {
-    const tipoFiltro = document.getElementById('tipo-filtro');
-    const periodoFiltro = document.getElementById('periodo-filtro');
-    
-    if (tipoFiltro) {
-        tipoFiltro.addEventListener('change', carregarDesempenho);
-    }
-    
-    if (periodoFiltro) {
-        periodoFiltro.addEventListener('change', carregarDesempenho);
-    }
-});
-
-// Função para importar/exportar dados (futura implementação)
-function exportarDados() {
-    const dados = {
-        carteira: carteira,
-        dataExportacao: new Date().toISOString()
-    };
-    
-    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `carteira_investimentos_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-}
-
-function importarDados(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const dados = JSON.parse(e.target.result);
-            if (dados.carteira && Array.isArray(dados.carteira)) {
-                carteira = dados.carteira;
-                contadorId = Math.max(...carteira.map(a => a.id), 0) + 1;
-                salvarDados();
-                carregarCarteira();
-                atualizarResumo();
-                alert('Dados importados com sucesso!');
-            }
-        } catch (error) {
-            alert('Erro ao importar dados. Verifique se o arquivo está correto.');
-        }
-    };
-    reader.readAsText(file);
 }
