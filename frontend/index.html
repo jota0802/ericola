@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Investimentos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Monitor de Investimentos</h1>
+            <p>Organize e acompanhe seus investimentos com clareza</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" onclick="showTab('carteira')">Carteira</button>
+            <button class="tab-button" onclick="showTab('desempenho')">Desempenho</button>
+            <button class="tab-button" onclick="showTab('calculadora')">Calculadora</button>
+            <button class="tab-button" onclick="showTab('recomendacoes')">Recomendações</button>
+        </nav>
+
+        <!-- Tab Carteira -->
+        <div id="carteira" class="tab-content active">
+            <div class="section">
+                <h2>Minha Carteira</h2>
+                <div class="add-investment">
+                    <input type="text" id="ativo-nome" placeholder="Nome do ativo">
+                    <input type="text" id="ativo-tipo" placeholder="Tipo (Ação, FII, Cripto...)">
+                    <input type="number" id="ativo-quantidade" placeholder="Quantidade" step="0.01">
+                    <input type="number" id="ativo-preco" placeholder="Preço de compra" step="0.01">
+                    <button onclick="adicionarAtivo()">Adicionar</button>
+                </div>
+                <div id="lista-ativos" class="investments-list">
+                    <!-- Lista de investimentos será carregada aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Desempenho -->
+        <div id="desempenho" class="tab-content">
+            <div class="section">
+                <h2>Acompanhamento de Desempenho</h2>
+                <div class="performance-filters">
+                    <select id="tipo-filtro">
+                        <option value="todos">Todos os tipos</option>
+                        <option value="acoes">Ações</option>
+                        <option value="fiis">FIIs</option>
+                        <option value="cripto">Criptomoedas</option>
+                        <option value="renda-fixa">Renda Fixa</option>
+                    </select>
+                    <select id="periodo-filtro">
+                        <option value="7d">7 dias</option>
+                        <option value="30d">30 dias</option>
+                        <option value="3m">3 meses</option>
+                        <option value="1a">1 ano</option>
+                    </select>
+                </div>
+                <div id="grafico-desempenho" class="chart-container">
+                    <p>Gráfico de desempenho será exibido aqui</p>
+                </div>
+                <div id="resumo-desempenho" class="performance-summary">
+                    <!-- Resumo será carregado aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Calculadora -->
+        <div id="calculadora" class="tab-content">
+            <div class="section">
+                <h2>Calculadora de Lucros Reais</h2>
+                <div class="calculator-form">
+                    <div class="form-group">
+                        <label>Valor Investido (R$):</label>
+                        <input type="number" id="valor-investido" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Valor Atual (R$):</label>
+                        <input type="number" id="valor-atual" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Data de Compra:</label>
+                        <input type="date" id="data-compra">
+                    </div>
+                    <div class="form-group">
+                        <label>Taxa de Imposto (%):</label>
+                        <input type="number" id="taxa-imposto" value="15" step="0.1">
+                    </div>
+                    <button onclick="calcularLucroReal()">Calcular Lucro Real</button>
+                </div>
+                <div id="resultado-calculo" class="calculation-result">
+                    <!-- Resultado será exibido aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Recomendações -->
+        <div id="recomendacoes" class="tab-content">
+            <div class="section">
+                <h2>Recomendações de Alocação</h2>
+                <div class="profile-selector">
+                    <label>Perfil de Investidor:</label>
+                    <select id="perfil-investidor" onchange="gerarRecomendacoes()">
+                        <option value="">Selecione seu perfil</option>
+                        <option value="conservador">Conservador</option>
+                        <option value="moderado">Moderado</option>
+                        <option value="arrojado">Arrojado</option>
+                    </select>
+                </div>
+                <div id="recomendacoes-alocacao" class="recommendations">
+                    <!-- Recomendações serão carregadas aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumo da Carteira -->
+        <div class="portfolio-summary">
+            <div class="summary-card">
+                <h3>Valor Total</h3>
+                <p id="valor-total">R$ 0,00</p>
+            </div>
+            <div class="summary-card">
+                <h3>Rentabilidade</h3>
+                <p id="rentabilidade-total">0%</p>
+            </div>
+            <div class="summary-card">
+                <h3>Lucro/Prejuízo</h3>
+                <p id="lucro-total">R$ 0,00</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
