@@ -52,6 +52,67 @@ AFNSI/
 └── README.md                   # Este arquivo explicativo
 ```
 
+## 📅 Cronograma de Desenvolvimento (8 Semanas)
+
+### **Semana 1-2: Fundação e Planejamento**
+- **Semana 1**: Aprendendo conceitos básicos
+  - Instalação do Python e configuração do ambiente
+  - Primeiros passos com HTML, CSS e JavaScript
+  - Entendimento de como frontend e backend funcionam
+  - Criação da estrutura básica de pastas
+
+- **Semana 2**: Criando a base visual
+  - Desenvolvimento da página HTML principal
+  - Sistema de navegação por abas
+  - Integração do Google Fonts (Work Sans)
+  - Layout básico e responsivo
+
+### **Semana 3-4: Frontend e Design**
+- **Semana 3**: Estilização e design
+  - CSS completo com paleta de cores (#343434 + #87CEFA)
+  - Design dos formulários e cards
+  - Sistema responsivo para mobile e desktop
+  - Componentes visuais (botões, inputs, cards)
+
+- **Semana 4**: Interatividade JavaScript
+  - Lógica de navegação entre abas
+  - Validação de formulários
+  - Manipulação do DOM (adicionar/remover elementos)
+  - Sistema de dados temporários (localStorage)
+
+### **Semana 5-6: Backend Python**
+- **Semana 5**: Aprendendo Flask e Python
+  - Conceitos básicos de Python (classes, funções, listas)
+  - Instalação e configuração do Flask
+  - Criação do primeiro servidor web
+  - Entendimento de rotas e endpoints
+
+- **Semana 6**: Sistema de dados e APIs
+  - Criação dos modelos de dados em JSON
+  - Desenvolvimento das rotas da API
+  - Conexão entre frontend e backend
+  - Testes das funcionalidades básicas
+
+### **Semana 7-8: Funcionalidades e Finalização**
+- **Semana 7**: Implementando funcionalidades
+  - Calculadora de lucros reais
+  - Sistema de recomendações por perfil
+  - Dados estáticos para demonstração
+  - Tratamento de erros e validações
+
+- **Semana 8**: Polimento e documentação
+  - Scripts de inicialização automática
+  - Documentação completa do código
+  - Testes finais em diferentes cenários
+  - Criação do guia para iniciantes
+
+### **⏱️ Tempo Total Estimado**
+- **Para iniciantes**: 60-80 horas (8-10 horas por semana)
+- **Com experiência básica**: 40-50 horas (5-6 horas por semana)
+- **Incluindo aprendizado**: +20 horas estudando conceitos
+
+> **💡 Dica**: Este cronograma assume estudo progressivo. É normal levar mais tempo no início!
+
 ## 🎨 Design Minimalista
 
 - **Fonte**: Work Sans (bonita e fácil de ler)
