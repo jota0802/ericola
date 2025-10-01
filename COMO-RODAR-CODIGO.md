@@ -91,11 +91,21 @@ python --version
 
 ### Passo 3: Instalar o Flask
 
-O Flask é uma ferramenta que ajuda a criar servidores web. Digite:
+O Flask é uma ferramenta que ajuda a criar servidores web. 
 
+**Opção 1 - Instalar só o Flask:**
 ```cmd
 pip install flask
 ```
+
+**Opção 2 - Instalar tudo de uma vez (Recomendado):**
+```cmd
+cd backend
+pip install -r simple_requirements.txt
+```
+
+> **💡 O que é requirements.txt?**  
+> É um arquivo que lista todas as bibliotecas que o projeto precisa. É como uma "lista de compras" para o Python!
 
 **Pressione Enter** e aguarde. Você vai ver um monte de texto passando (é normal!).
 
