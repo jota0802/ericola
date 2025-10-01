@@ -101,7 +101,7 @@ pip install flask
 **Opção 2 - Instalar tudo de uma vez (Recomendado):**
 ```cmd
 cd backend
-pip install -r simple_requirements.txt
+pip install -r requirements.txt
 ```
 
 > **💡 O que é requirements.txt?**  
@@ -148,7 +148,7 @@ cd backend
 #### Passo 3: Rodar o servidor
 
 ```cmd
-python simple_app.py
+python app.py
 ```
 
 **Pressione Enter**
@@ -230,7 +230,7 @@ pip install flask
 O **backend** é a parte do programa que fica "nos bastidores". É como a cozinha de um restaurante - você não vê, mas é onde a comida é preparada.
 
 **No nosso projeto**:
-- Arquivo: `simple_app.py`
+- Arquivo: `app.py`
 - Função: Recebe pedidos do site e envia respostas
 - Roda em: `http://localhost:5000`
 
@@ -254,14 +254,14 @@ O **frontend** é a parte que você vê e interage. É como o salão do restaura
 ```
 AFNSI/
 ├── backend/
-│   ├── simple_app.py      ← 🖥️ Servidor principal
-│   ├── simple_routes.py   ← 🛣️ URLs do site
-│   └── json_models.py     ← 💾 Como salvar dados
+│   ├── app.py                 ← 🖥️ Servidor principal
+│   ├── routes.py              ← 🛣️ URLs do site
+│   └── json_models.py         ← 💾 Como salvar dados
 ├── frontend/
-│   ├── index.html         ← 🎨 Página principal
-│   ├── css/style.css      ← 🎨 Design e cores
-│   └── js/app.js          ← ⚡ Interatividade
-└── iniciar.bat            ← 🚀 Clique duplo para rodar
+│   ├── index.html             ← 🎨 Página principal
+│   ├── css/style.css          ← 🎨 Design e cores
+│   └── js/app.js              ← ⚡ Interatividade
+└── iniciar.bat                ← 🚀 Clique duplo para rodar
 ```
 
 ---

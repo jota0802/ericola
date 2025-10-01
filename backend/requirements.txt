@@ -1,6 +1,17 @@
-flask>=2.3.3
-flask-cors>=4.0.0
-sqlite3
-requests>=2.31.0
+# 📦 Dependências do Projeto - Monitor de Investimentos
+# Este arquivo lista todas as bibliotecas Python que precisamos instalar
+
+# Flask - Framework para criar o servidor web
+# É super leve e perfeito para iniciantes!
+flask>=2.3.0
+
+# python-dotenv - Para ler arquivos de configuração (opcional)
+# Permite usar arquivos .env para configurações
 python-dotenv>=1.0.0
-yfinance>=0.2.18
+
+# 🎯 Como instalar tudo de uma vez:
+# pip install -r simple_requirements.txt
+
+# 🎯 Como instalar um por um:
+# pip install flask
+# pip install python-dotenv

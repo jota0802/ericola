@@ -75,7 +75,7 @@ start "" "..\frontend\index.html"
 
 echo 🚀 Iniciando servidor Python...
 echo.
-python simple_app.py
+python app.py
 
 echo.
 echo ==========================================

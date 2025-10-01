@@ -43,8 +43,8 @@ AFNSI/
 │   └── js/
 │       └── app.js              # Interatividade (JavaScript)
 ├── backend/                     # Parte do servidor
-│   ├── simple_app.py           # Servidor principal (Python)
-│   ├── simple_routes.py        # URLs e respostas (Python)
+│   ├── app.py                  # Servidor principal (Python)
+│   ├── routes.py               # URLs e respostas (Python)
 │   └── json_models.py          # Como salvar dados (Python)
 ├── data/                        # Onde ficam os dados
 │   └── investimentos.json      # Arquivo com os investimentos
@@ -94,7 +94,7 @@ AFNSI/
 5. **Rode o servidor**
    ```cmd
    cd backend
-   python simple_app.py
+   python app.py
    ```
 
 6. **Abra o site**

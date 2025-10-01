@@ -10,7 +10,7 @@ pause
 
 echo 📦 Instalando dependencias...
 cd backend
-pip install -r simple_requirements.txt
+pip install -r requirements.txt
 
 if %errorlevel% neq 0 (
     echo.
