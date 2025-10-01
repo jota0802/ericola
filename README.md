@@ -61,6 +61,10 @@ AFNSI/
 
 ## 🚀 Como Usar (Super Fácil!)
 
+> **🎓 PRIMEIRA VEZ PROGRAMANDO?**  
+> Leia primeiro o guia completo: **[COMO-RODAR-CODIGO.md](COMO-RODAR-CODIGO.md)**  
+> Ele explica TUDO passo a passo, mesmo se você nunca programou!
+
 ### Opção 1: Clique Duplo (Mais Fácil)
 1. Clique duas vezes no arquivo `iniciar.bat`
 2. Espere abrir o navegador
