@@ -1,345 +1,224 @@
-# 💰## ⚡ Funcionalidades
+# 🎯 Monitor de Investimentos - Projeto para Iniciantes
 
-### 💼 Gestão de Carteira
-- ✅ **Adicionar ativos** - Ações, FIIs, Cripto, Renda Fixa
-- ✅ **Visualização clara** - Quantidade, preços e rentabilidade
-- ✅ **Atualização automática** - Simulação de variação de preços
-- ✅ **Remoção segura** - Confirmação antes de excluir
+Um aplicativo web **educativo** para aprender programação enquanto monitora investimentos pessoais. Perfeito para quem está começando a programar!
 
-### 📊 Acompanhamento de Performance
-- ✅ **Dashboard intuitivo** - Métricas principais em destaque
-- ✅ **Filtros inteligentes** - Por tipo de ativo e período
-- ✅ **Análise comparativa** - Melhor vs pior desempenho
-- ✅ **Indicadores visuais** - Cores para ganhos/perdas
+## 🎓 Por que este projeto é ideal para iniciantes?
 
-### 🧮 Calculadora de Lucro Real
-- ✅ **Cálculo preciso** - Considera IR e inflação (IPCA)
-- ✅ **Análise temporal** - Período de investimento
-- ✅ **Comparação visual** - Lucro bruto vs real
-- ✅ **Simulação flexível** - Diferentes cenários de taxa
+- **Código Simples**: Conceitos básicos de Python, HTML, CSS e JavaScript
+- **Sem APIs Externas**: Tudo funciona com dados estáticos (sem complexidade)
+- **Estrutura Clara**: Fácil de entender e modificar
+- **Documentação Completa**: Cada parte explicada passo a passo
+- **Tecnologias Básicas**: Sem frameworks complexos ou bibliotecas avançadas
 
-### 🎯 Recomendações Personalizadas
-- ✅ **Perfis de investidor** - Conservador, Moderado, Arrojado
-- ✅ **Alocação sugerida** - Baseada em boas práticas
-- ✅ **Visualização gráfica** - Barras de porcentagem
-- ✅ **Diversificação** - Equilibrio entre risco e retorno
+## ✨ O que você vai aprender
 
-### 🔧 Recursos Técnicos
-- ✅ **Interface responsiva** - Mobile, tablet e desktop
-- ✅ **Dados persistentes** - LocalStorage + API opcional
-- ✅ **Modo offline** - Funciona sem internet
-- ✅ **Performance otimizada** - Carregamento instantâneo de Investimentos Pessoais
+### Frontend (Parte Visual)
+- **HTML5**: Como estruturar uma página web
+- **CSS3**: Design bonito com cores e tipografia
+- **JavaScript**: Interatividade e manipulação de dados
+- **Design Responsivo**: Site que funciona no celular e computador
 
-Um aplicativo minimalista e moderno para organizar e monitorar investimentos pessoais com design clean e funcionalidades essenciais.
+### Backend (Parte do Servidor)  
+- **Python Básico**: Classes, funções e manipulação de arquivos
+- **Flask**: Como criar um servidor web simples
+- **JSON**: Como salvar e carregar dados
+- **APIs**: Como o frontend "conversa" com o backend
 
-## ✨ Funcionalidades
+## �️ Tecnologias Simples
 
-- ✅ **Organizar carteira** - Adicione e gerencie seus ativos
-- ✅ **Acompanhar desempenho** - Visualize rentabilidade em tempo real
-- ✅ **Calcular lucros reais** - Considera impostos e inflação
-- ✅ **Recomendações de alocação** - Baseadas no seu perfil de investidor
-- ✅ **Interface moderna** - Design minimalista com Work Sans
-- ✅ **Dados locais** - Armazenamento em JSON (simples e seguro)
+- **Python** - Linguagem fácil de aprender
+- **Flask** - Framework web minimalista  
+- **HTML/CSS/JS** - Tecnologias básicas da web
+- **JSON** - Formato simples para dados
+- **Google Fonts** - Fontes bonitas e gratuitas
 
-## 📅 Cronograma de Desenvolvimento (8 Semanas)
-
-### Semana 1-2: Fundação e Planejamento
-- **Semana 1**: Definição de requisitos e wireframes
-  - Análise de necessidades do usuário
-  - Esboços de interface minimalista
-  - Escolha da paleta de cores (#343434 + #87CEFA)
-  - Estruturação inicial do projeto
-
-- **Semana 2**: Setup base e estrutura HTML
-  - Criação da estrutura de pastas
-  - HTML semântico com tabs navegáveis
-  - Integração do Google Fonts (Work Sans)
-  - Sistema de navegação básico
-
-### Semana 3-4: Frontend Core
-- **Semana 3**: CSS e Design System
-  - Implementação do design minimalista
-  - Sistema de cores e tipografia
-  - Layout responsivo com Grid/Flexbox
-  - Componentes visuais (cards, botões, formulários)
-
-- **Semana 4**: JavaScript e Interatividade
-  - Lógica de navegação entre tabs
-  - Gerenciamento de estado local
-  - Formulários interativos
-  - Sistema de validação básica
-
-### Semana 5-6: Backend e API
-- **Semana 5**: Arquitetura Backend
-  - Decisão por JSON ao invés de SQL (simplicidade)
-  - Estrutura de dados e modelos
-  - Setup do Flask minimalista
-  - Endpoints REST básicos
-
-- **Semana 6**: Integração Frontend-Backend
-  - Conexão API com interface
-  - Sistema de fallback (dados locais)
-  - Tratamento de erros
-  - Testes de integração
-
-### Semana 7-8: Funcionalidades Avançadas
-- **Semana 7**: Calculadora e Recomendações
-  - Algoritmo de cálculo de lucro real
-  - Sistema de recomendações por perfil
-  - Dados estáticos para demonstração
-  - Métricas de performance da carteira
-
-- **Semana 8**: Finalização e Deploy
-  - Script de inicialização automática
-  - Documentação completa
-  - Testes finais em diferentes cenários
-  - Preparação para demonstração
-
-## 🎯 Metodologia de Desenvolvimento
-
-### Princípios Aplicados
-- **KISS** (Keep It Simple, Stupid): Priorizar simplicidade
-- **Mobile First**: Design responsivo desde o início
-- **Progressive Enhancement**: Funcionalidades incrementais
-- **Separation of Concerns**: Frontend/Backend bem separados
-
-### Ferramentas Utilizadas
-- **Design**: Figma para wireframes (conceitual)
-- **Versionamento**: Git com commits semânticos
-- **Testing**: Testes manuais e validação de UX
-- **Documentation**: README abrangente e código comentado
-
-## 🎨 Design
-
-- **Fonte**: Work Sans (Google Fonts)
-- **Cor de fundo**: #343434 (cinza escuro)
-- **Cor de destaque**: #87CEFA (azul claro)
-- **Estilo**: Minimalista, limpo e responsivo
-
-## 🛠️ Tecnologias
-
-### Frontend
-- HTML5 semântico
-- CSS3 com Work Sans
-- JavaScript vanilla (ES6+)
-- Armazenamento local + API
-
-### Backend
-- Python 3.8+
-- Flask (framework web leve)
-- JSON (banco de dados simples)
-- Dados estáticos para demonstração
-
-## 🚀 Como Executar
-
-### 🎯 Opção 1: Execução Rápida (Recomendada)
-```bash
-# Para Windows
-iniciar.bat
-
-# Para Linux/Mac (criar script similar)
-./iniciar.sh
-```
-
-### ⚙️ Opção 2: Instalação Manual
-
-#### Pré-requisitos
-- Python 3.8+ ([Download aqui](https://python.org))
-- Navegador moderno (Chrome, Firefox, Edge)
-- Terminal/Prompt de comando
-
-#### Passo a passo
-
-1. **Clone ou baixe o projeto**
-```bash
-git clone [repositorio]
-cd AFNSI
-```
-
-2. **Configure o backend**
-```bash
-cd backend
-pip install flask python-dotenv
-mkdir data  # Criar diretório de dados
-```
-
-3. **Inicie o servidor**
-```bash
-python simple_app.py
-```
-
-4. **Abra o frontend**
-   - Navegue até `frontend/index.html`
-   - Abra no navegador
-   - Ou use: `file:///[caminho-completo]/frontend/index.html`
-
-### 🔍 Verificação da Instalação
-
-- ✅ Backend rodando: `http://localhost:5000`
-- ✅ API funcionando: `http://localhost:5000/api/health`
-- ✅ Frontend acessível via arquivo HTML
-- ✅ Console sem erros JavaScript
-
-### 🆘 Solução de Problemas
-
-**Erro: Python não encontrado**
-- Instale Python 3.8+ do site oficial
-- Adicione ao PATH do sistema
-
-**Erro: Módulo flask não encontrado**
-```bash
-pip install flask
-```
-
-**Erro: CORS**
-- Use um servidor local ou abra direto via arquivo
-- O frontend funciona offline
-
-**Frontend não carrega dados**
-- Verifique se o backend está rodando
-- O app funciona com dados de demonstração
-
-## 📁 Estrutura do Projeto
+## 📁 Como o Projeto está Organizado
 
 ```
 AFNSI/
-├── frontend/                 # Interface do usuário
-│   ├── index.html           # Página principal
+├── frontend/                    # Parte que o usuário vê
+│   ├── index.html              # Página principal (HTML)
 │   ├── css/
-│   │   └── style.css        # Estilos com Work Sans
+│   │   └── style.css           # Design e cores (CSS)
 │   └── js/
-│       └── app.js           # Lógica da aplicação
-├── backend/                  # API e lógica de negócio
-│   ├── simple_app.py        # Servidor Flask principal
-│   ├── simple_routes.py     # Rotas da API
-│   ├── json_models.py       # Modelos de dados JSON
-│   └── data/                # Armazenamento JSON
-│       └── investimentos.json
-├── iniciar.bat              # Script de inicialização
-└── README.md               # Documentação
+│       └── app.js              # Interatividade (JavaScript)
+├── backend/                     # Parte do servidor
+│   ├── simple_app.py           # Servidor principal (Python)
+│   ├── simple_routes.py        # URLs e respostas (Python)
+│   └── json_models.py          # Como salvar dados (Python)
+├── data/                        # Onde ficam os dados
+│   └── investimentos.json      # Arquivo com os investimentos
+├── iniciar.bat                 # Clique duplo para rodar tudo
+└── README.md                   # Este arquivo explicativo
 ```
 
-## 📊 Funcionalidades Detalhadas
+## 🎨 Design Minimalista
 
-### 1. Gerenciamento de Carteira
-- Adicionar ativos (ações, FIIs, cripto, renda fixa)
-- Visualizar quantidade, preço de compra e atual
-- Calcular rentabilidade automática
-- Remover ativos da carteira
+- **Fonte**: Work Sans (bonita e fácil de ler)
+- **Cor de fundo**: #343434 (cinza escuro elegante)
+- **Cor de destaque**: #87CEFA (azul claro suave)
+- **Estilo**: Limpo, simples e profissional
 
-### 2. Calculadora de Lucro Real
-- Considera impostos (IR)
-- Ajusta pela inflação (IPCA)
-- Mostra lucro bruto vs. lucro real
-- Calcula rentabilidade real
+## 🚀 Como Usar (Super Fácil!)
 
-### 3. Análise de Desempenho
-- Resumo geral da carteira
-- Melhor e pior ativo
-- Filtros por tipo de investimento
-- Métricas de rentabilidade
+### Opção 1: Clique Duplo (Mais Fácil)
+1. Clique duas vezes no arquivo `iniciar.bat`
+2. Espere abrir o navegador
+3. Pronto! Já está funcionando
 
-### 4. Recomendações de Alocação
-- **Conservador**: 70% Renda Fixa, 20% FIIs, 10% Ações
-- **Moderado**: 50% Renda Fixa, 30% Ações, 15% FIIs, 5% Alternativos
-- **Arrojado**: 50% Ações, 25% Renda Fixa, 15% Alternativos, 10% FIIs
+### Opção 2: Passo a Passo Manual
 
-## 🔧 Configuração
+1. **Instale o Python** (se não tiver)
+   - Vá em [python.org](https://python.org) 
+   - Baixe a versão mais recente
+   - Instale marcando "Add to PATH"
 
-### Variáveis do Sistema
-- **Inflação anual**: 4.5% (IPCA médio)
-- **Taxa de imposto padrão**: 15%
-- **Preços estáticos**: Incluí para principais ativos brasileiros
-- **Simulação de variação**: ±10% para demonstração
+2. **Abra o prompt de comando**
+   - Pressione `Win + R`
+   - Digite `cmd` e dê Enter
 
-### API Endpoints
-```
-GET  /api/health              # Status da API
-GET  /api/ativos              # Listar carteira
-POST /api/ativos              # Adicionar ativo
-DEL  /api/ativos/{id}         # Remover ativo
-POST /api/calcular-lucro      # Calcular lucro real
-GET  /api/recomendacoes       # Obter recomendações
-GET  /api/desempenho          # Dados de performance
-```
+3. **Navegue até a pasta do projeto**
+   ```cmd
+   cd C:\Users\jvfra\Desktop\AFNSI
+   ```
 
-## 🎯 Modo de Uso
+4. **Instale o Flask**
+   ```cmd
+   pip install flask
+   ```
 
-1. **Inicie a aplicação** com `iniciar.bat`
-2. **Abra o frontend** no navegador
-3. **Adicione seus ativos** na aba "Carteira"
-4. **Acompanhe o desempenho** na aba "Desempenho"
-5. **Calcule lucros reais** na "Calculadora"
-6. **Veja recomendações** baseadas no seu perfil
+5. **Rode o servidor**
+   ```cmd
+   cd backend
+   python simple_app.py
+   ```
 
-## 💡 Recursos Especiais
+6. **Abra o site**
+   - Vá na pasta `frontend`
+   - Clique duas vezes em `index.html`
 
-- **Responsivo**: Funciona em desktop, tablet e mobile
-- **Offline**: Frontend funciona sem internet
-- **Simples**: Não requer banco de dados complexo
-- **Rápido**: Carregamento instantâneo
-- **Seguro**: Dados armazenados localmente
+## ✨ Funcionalidades do App
 
-## 🔄 Dados de Demonstração
+### 1. 💰 Minha Carteira
+- Adicionar investimentos (ações, fundos, etc.)
+- Ver quanto você tem de cada um
+- Calcular se está ganhando ou perdendo dinheiro
 
-O app inclui dados de exemplo:
-- PETR4 (Ação) - 100 cotas
-- HGLG11 (FII) - 50 cotas
+### 2. 📊 Desempenho  
+- Gráfico simples mostrando seus ganhos
+- Qual investimento está indo melhor
+- Resumo de tudo que você tem
 
-## 📈 Preços Estáticos Incluídos
+### 3. 🧮 Calculadora de Lucro
+- Digite quanto você investiu
+- Digite quanto vale hoje
+- O app calcula seu lucro real (descontando impostos)
 
-**Ações**: PETR4, VALE3, ITUB4, BBDC4, ABEV3, B3SA3, WEGE3...
-**FIIs**: HGLG11, KNRI11, XPML11, BCFF11, MXRF11...
-**Crypto**: BTC, ETH, ADA, DOT...
-**Renda Fixa**: SELIC, CDI, IPCA...
+### 4. 🎯 Recomendações
+- Baseado no seu perfil (conservador, moderado, arrojado)
+- Sugestões de como dividir seus investimentos
+- Dicas simples e fáceis de entender
 
-## 🔮 Roadmap de Melhorias Futuras
+## � Como Estudar o Código
 
-### 📈 Versão 2.0 (Próximos 3 meses)
-- [ ] **Gráficos interativos** com Chart.js
-- [ ] **Exportação de relatórios** em PDF
-- [ ] **Backup automático** da carteira
-- [ ] **Modo escuro/claro** alternável
-- [ ] **Notificações** de performance
+### 1. Comece pelo HTML (`frontend/index.html`)
+- Veja como a página está estruturada
+- Entenda as 4 abas principais
+- Note como os elementos têm IDs e classes
 
-### 🌐 Versão 3.0 (6 meses)
-- [ ] **API real de cotações** (Alpha Vantage/Yahoo)
-- [ ] **Autenticação de usuários**
-- [ ] **Múltiplas carteiras**
-- [ ] **Compartilhamento seguro**
-- [ ] **App mobile** (PWA)
+### 2. Depois vá para o CSS (`frontend/css/style.css`)
+- Veja como as cores são definidas
+- Entenda o layout responsivo
+- Note como a fonte Work Sans é aplicada
 
-### 🚀 Versão 4.0 (1 ano)
-- [ ] **Inteligência artificial** para recomendações
-- [ ] **Análise técnica** básica
-- [ ] **Alertas personalizados**
-- [ ] **Integração bancária** (Open Banking)
-- [ ] **Comunidade de investidores**
+### 3. Estude o JavaScript (`frontend/js/app.js`)
+- Como as abas funcionam
+- Como os dados são salvos no navegador
+- Como o frontend "fala" com o backend
 
-## 🤝 Contribuição
+### 4. Por fim, o Python Backend
+- `simple_app.py`: Como criar um servidor web
+- `json_models.py`: Como organizar dados em classes
+- `simple_routes.py`: Como criar URLs que respondem
 
-Este projeto foi desenvolvido com foco educacional e simplicidade. Contribuições são bem-vindas!
+## 🔧 Modificações Fáceis para Praticar
 
-### Como Contribuir
-1. **Fork** o projeto
-2. **Crie uma branch** para sua feature
-3. **Commit** suas mudanças
-4. **Push** para a branch
-5. **Abra um Pull Request**
+### Iniciante
+- Mude as cores no CSS
+- Adicione mais tipos de investimento
+- Modifique os textos das recomendações
 
-### Guidelines
-- Mantenha a simplicidade
-- Siga os padrões de código
-- Teste suas alterações
-- Documente novas funcionalidades
+### Intermediário  
+- Adicione um novo tipo de gráfico
+- Crie uma nova aba na interface
+- Implemente uma nova funcionalidade de cálculo
+
+### Avançado
+- Adicione autenticação de usuário
+- Conecte com uma API real de cotações
+- Implemente backup automático
+
+## 🎯 Dados de Exemplo Inclusos
+
+O app já vem com alguns investimentos de exemplo:
+- **PECOS**: R$ 30,50 (exemplo de ação)
+- **BCFF11**: R$ 85,20 (exemplo de fundo imobiliário)
+- **BTC**: R$ 150.000,00 (exemplo de criptomoeda)
+
+Estes são apenas exemplos estáticos para você aprender!
+
+## 💡 Dicas de Estudo
+
+1. **Leia o código linha por linha** - Não tenha pressa
+2. **Faça pequenas mudanças** - Veja o que acontece
+3. **Use o console do navegador** - Aperte F12 para ver erros
+4. **Comente o código** - Adicione suas próprias explicações
+5. **Desenhe a arquitetura** - Entenda como tudo se conecta
+
+## 🤔 Dúvidas Frequentes
+
+**P: Preciso saber programação avançada?**  
+R: Não! Este projeto foi feito especificamente para iniciantes.
+
+**P: Funciona sem internet?**  
+R: Sim! Tudo funciona offline com dados estáticos.
+
+**P: Posso modificar o código?**  
+R: Claro! É exatamente para isso que serve.
+
+**P: Como adiciono meus investimentos reais?**  
+R: Substitua os dados de exemplo pelos seus próprios dados.
+
+**P: Posso usar dados reais da bolsa?**  
+R: Pode! Mas isso é mais avançado. Comece com dados estáticos.
+
+## 🎉 Próximos Passos
+
+Depois de entender este projeto, você pode:
+
+1. **Aprender frameworks** - React, Vue.js para frontend
+2. **Estudar bancos de dados** - SQLite, PostgreSQL  
+3. **Explorar APIs reais** - Yahoo Finance, Alpha Vantage
+4. **Aprender deploy** - Como colocar na internet
+5. **Estudar segurança** - Como proteger dados dos usuários
+
+## � Recursos para Continuar Aprendendo
+
+- **Python**: [Python.org](https://python.org)
+- **Web Development**: [MDN Web Docs](https://developer.mozilla.org)
+- **Flask**: [Flask Documentation](https://flask.palletsprojects.com)
+- **JavaScript**: [JavaScript.info](https://javascript.info)
 
 ---
 
-**Desenvolvido com ❤️ em 2024**  
-*Design minimalista • Tecnologia simples • Resultado eficaz*
+**🎓 Feito especialmente para quem está aprendendo a programar!**  
+*Simples • Educativo • Prático*
 
 ### 📝 Licença
-Este projeto é livre para uso educacional e pessoal.
+Este projeto é totalmente livre para uso educacional.
 
-### 📧 Contato
-Para dúvidas ou sugestões, abra uma issue no repositório.
+### � Dúvidas?
+- Leia o código com calma
+- Teste pequenas modificações  
+- Use o Google para pesquisar conceitos
+- Pratique, pratique, pratique!

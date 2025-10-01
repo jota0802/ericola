@@ -1,412 +1,194 @@
 from flask import Blueprint, request, jsonify
-from json_models import (
-    JSONDatabase, AtivoService, CalculadoraLucroService, 
-    RecomendacaoService, PrecosService
-)
+from json_models import BancoDeDados, GerenciadorAtivos, CalculadoraSimples
 from datetime import datetime
-import random
 
-# Inicializar serviços
-db = JSONDatabase()
-ativo_service = AtivoService(db)
-calculadora_service = CalculadoraLucroService(db)
+# Criar instâncias das classes
+banco = BancoDeDados()
+gerenciador = GerenciadorAtivos(banco)
+calculadora = CalculadoraSimples()
 
-# Criar blueprint para as rotas da API
+# Criar blueprint para as rotas
 api = Blueprint('api', __name__)
 
 @api.route('/health', methods=['GET'])
-def health_check():
-    """Endpoint para verificar se a API está funcionando"""
+def verificar_saude():
+    """Verifica se a API está funcionando"""
     return jsonify({
-        'status': 'ok',
-        'message': 'API de Investimentos está funcionando',
-        'timestamp': datetime.now().isoformat(),
-        'database': 'JSON',
-        'total_ativos': len([a for a in db.data["ativos"] if a["ativo"]])
+        'status': 'funcionando',
+        'mensagem': 'API do Monitor de Investimentos está OK!',
+        'data_hora': datetime.now().strftime('%d/%m/%Y %H:%M:%S'),
+        'total_investimentos': len(banco.dados["minha_carteira"])
     })
 
 @api.route('/ativos', methods=['GET'])
-def listar_ativos():
-    """Lista todos os ativos da carteira"""
+def listar_meus_ativos():
+    """Lista todos os meus investimentos"""
     try:
-        usuario_id = request.args.get('usuario_id', 1, type=int)
-        ativos = ativo_service.listar(usuario_id)
+        investimentos = gerenciador.listar_investimentos()
         
-        # Calcular resumo da carteira
-        valor_total = sum(ativo['valor_total'] for ativo in ativos)
-        valor_investido = sum(ativo['valor_investido'] for ativo in ativos)
-        lucro_total = valor_total - valor_investido
-        rentabilidade_total = (lucro_total / valor_investido * 100) if valor_investido > 0 else 0
+        # Calcular totais da carteira
+        valor_total_carteira = sum(inv['valor_total'] for inv in investimentos)
+        valor_investido_total = sum(inv['valor_investido'] for inv in investimentos)
+        lucro_total = valor_total_carteira - valor_investido_total
         
-        resumo = {
-            'valor_total': round(valor_total, 2),
-            'valor_investido': round(valor_investido, 2),
+        resumo_carteira = {
+            'valor_total': round(valor_total_carteira, 2),
+            'valor_investido': round(valor_investido_total, 2),
             'lucro_total': round(lucro_total, 2),
-            'rentabilidade_total': round(rentabilidade_total, 2),
-            'quantidade_ativos': len(ativos)
+            'rentabilidade_geral': round((lucro_total / valor_investido_total * 100), 2) if valor_investido_total > 0 else 0,
+            'quantidade_investimentos': len(investimentos)
         }
         
         return jsonify({
-            'success': True,
-            'ativos': ativos,
-            'resumo': resumo
+            'sucesso': True,
+            'investimentos': investimentos,
+            'resumo': resumo_carteira
         })
+        
     except Exception as e:
         return jsonify({
-            'success': False,
-            'error': str(e)
+            'sucesso': False,
+            'erro': f'Erro ao buscar investimentos: {str(e)}'
         }), 500
 
 @api.route('/ativos', methods=['POST'])
-def adicionar_ativo():
-    """Adiciona um novo ativo à carteira"""
+def adicionar_novo_ativo():
+    """Adiciona um novo investimento"""
     try:
         dados = request.get_json()
         
-        # Validar dados obrigatórios
-        campos_obrigatorios = ['nome', 'tipo', 'quantidade', 'preco_compra']
-        for campo in campos_obrigatorios:
-            if campo not in dados:
-                return jsonify({
-                    'success': False,
-                    'error': f'Campo obrigatório ausente: {campo}'
-                }), 400
+        # Verificar se tem todos os dados necessários
+        if not dados.get('nome'):
+            return jsonify({'sucesso': False, 'erro': 'Nome do ativo é obrigatório'}), 400
+        if not dados.get('tipo'):
+            return jsonify({'sucesso': False, 'erro': 'Tipo do ativo é obrigatório'}), 400
+        if not dados.get('quantidade'):
+            return jsonify({'sucesso': False, 'erro': 'Quantidade é obrigatória'}), 400
+        if not dados.get('preco_compra'):
+            return jsonify({'sucesso': False, 'erro': 'Preço de compra é obrigatório'}), 400
         
-        usuario_id = dados.get('usuario_id', 1)
-        data_compra = dados.get('data_compra')
-        
-        # Adicionar ativo
-        ativo_id = ativo_service.adicionar(
+        # Adicionar o investimento
+        novo_id = gerenciador.adicionar_investimento(
             nome=dados['nome'],
             tipo=dados['tipo'],
             quantidade=float(dados['quantidade']),
-            preco_compra=float(dados['preco_compra']),
-            data_compra=data_compra,
-            usuario_id=usuario_id
+            preco_compra=float(dados['preco_compra'])
         )
         
-        # Simular atualização de preço após alguns segundos
-        novo_preco = simular_preco_ativo(dados['nome'], float(dados['preco_compra']))
-        if novo_preco != float(dados['preco_compra']):
-            ativo_service.atualizar_preco(ativo_id, novo_preco)
-        
         return jsonify({
-            'success': True,
-            'message': 'Ativo adicionado com sucesso',
-            'ativo_id': ativo_id
+            'sucesso': True,
+            'mensagem': f'Investimento {dados["nome"]} adicionado com sucesso!',
+            'id': novo_id
         })
         
     except Exception as e:
         return jsonify({
-            'success': False,
-            'error': str(e)
+            'sucesso': False,
+            'erro': f'Erro ao adicionar investimento: {str(e)}'
         }), 500
 
-@api.route('/ativos/<int:ativo_id>', methods=['DELETE'])
-def remover_ativo(ativo_id):
-    """Remove um ativo da carteira"""
+@api.route('/ativos/<int:id_ativo>', methods=['DELETE'])
+def remover_ativo(id_ativo):
+    """Remove um investimento da carteira"""
     try:
-        if ativo_service.remover(ativo_id):
+        sucesso = gerenciador.remover_investimento(id_ativo)
+        
+        if sucesso:
             return jsonify({
-                'success': True,
-                'message': 'Ativo removido com sucesso'
+                'sucesso': True,
+                'mensagem': 'Investimento removido com sucesso!'
             })
         else:
             return jsonify({
-                'success': False,
-                'error': 'Ativo não encontrado'
+                'sucesso': False,
+                'erro': 'Investimento não encontrado'
             }), 404
+            
     except Exception as e:
         return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-@api.route('/ativos/<int:ativo_id>/preco', methods=['PUT'])
-def atualizar_preco_ativo(ativo_id):
-    """Atualiza o preço de um ativo específico"""
-    try:
-        dados = request.get_json()
-        novo_preco = dados.get('preco')
-        
-        if not novo_preco:
-            return jsonify({
-                'success': False,
-                'error': 'Preço não fornecido'
-            }), 400
-        
-        if ativo_service.atualizar_preco(ativo_id, float(novo_preco)):
-            return jsonify({
-                'success': True,
-                'message': 'Preço atualizado com sucesso'
-            })
-        else:
-            return jsonify({
-                'success': False,
-                'error': 'Ativo não encontrado'
-            }), 404
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-@api.route('/ativos/atualizar-precos', methods=['POST'])
-def atualizar_todos_precos():
-    """Atualiza os preços de todos os ativos da carteira"""
-    try:
-        usuario_id = request.args.get('usuario_id', 1, type=int)
-        ativos = ativo_service.listar(usuario_id)
-        
-        resultados = []
-        precos_estaticos = PrecosService.obter_precos_estaticos()
-        
-        for ativo in ativos:
-            try:
-                # Tentar obter preço estático primeiro
-                nome_upper = ativo['nome'].upper()
-                novo_preco = None
-                
-                if nome_upper in precos_estaticos:
-                    novo_preco = precos_estaticos[nome_upper]
-                else:
-                    # Simular variação de preço
-                    novo_preco = PrecosService.simular_variacao_preco(
-                        ativo['preco_atual'], 
-                        volatilidade=0.1
-                    )
-                
-                if novo_preco and abs(novo_preco - ativo['preco_atual']) > 0.01:
-                    ativo_service.atualizar_preco(ativo['id'], novo_preco)
-                    resultados.append({
-                        'ativo_id': ativo['id'],
-                        'nome': ativo['nome'],
-                        'preco_anterior': ativo['preco_atual'],
-                        'preco_novo': novo_preco,
-                        'atualizado': True
-                    })
-                else:
-                    resultados.append({
-                        'ativo_id': ativo['id'],
-                        'nome': ativo['nome'],
-                        'atualizado': False,
-                        'motivo': 'Sem alteração significativa'
-                    })
-            except Exception as e:
-                resultados.append({
-                    'ativo_id': ativo['id'],
-                    'nome': ativo['nome'],
-                    'atualizado': False,
-                    'erro': str(e)
-                })
-        
-        return jsonify({
-            'success': True,
-            'message': 'Atualização de preços concluída',
-            'resultados': resultados
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
+            'sucesso': False,
+            'erro': f'Erro ao remover investimento: {str(e)}'
         }), 500
 
 @api.route('/calcular-lucro', methods=['POST'])
-def calcular_lucro_real():
+def calcular_meu_lucro():
     """Calcula o lucro real de um investimento"""
     try:
         dados = request.get_json()
         
-        # Validar dados obrigatórios
-        campos_obrigatorios = ['valor_investido', 'valor_atual', 'data_compra']
-        for campo in campos_obrigatorios:
-            if campo not in dados:
-                return jsonify({
-                    'success': False,
-                    'error': f'Campo obrigatório ausente: {campo}'
-                }), 400
+        # Verificar dados obrigatórios
+        if not dados.get('valor_investido'):
+            return jsonify({'sucesso': False, 'erro': 'Valor investido é obrigatório'}), 400
+        if not dados.get('valor_atual'):
+            return jsonify({'sucesso': False, 'erro': 'Valor atual é obrigatório'}), 400
+        if not dados.get('data_compra'):
+            return jsonify({'sucesso': False, 'erro': 'Data de compra é obrigatória'}), 400
         
-        resultado = calculadora_service.calcular_lucro_real(
+        # Fazer o cálculo
+        resultado = calculadora.calcular_lucro_real(
             valor_investido=float(dados['valor_investido']),
             valor_atual=float(dados['valor_atual']),
             data_compra=dados['data_compra'],
-            taxa_imposto=float(dados.get('taxa_imposto', 0.15)),
-            usuario_id=dados.get('usuario_id', 1)
+            taxa_imposto=float(dados.get('taxa_imposto', 0.15))
         )
         
         return jsonify({
-            'success': True,
-            'resultado': resultado
+            'sucesso': True,
+            'calculo': resultado
         })
         
     except Exception as e:
         return jsonify({
-            'success': False,
-            'error': str(e)
+            'sucesso': False,
+            'erro': f'Erro no cálculo: {str(e)}'
         }), 500
 
 @api.route('/recomendacoes', methods=['GET'])
-def obter_recomendacoes():
-    """Obtém recomendações de alocação baseadas no perfil"""
-    try:
-        perfil = request.args.get('perfil', 'moderado')
-        idade = request.args.get('idade', type=int)
-        
-        recomendacoes = RecomendacaoService.obter_recomendacoes(
-            perfil_investidor=perfil,
-            idade=idade
-        )
-        
-        return jsonify({
-            'success': True,
-            'perfil': perfil,
-            'recomendacoes': recomendacoes
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-@api.route('/analise-carteira', methods=['GET'])
-def analisar_carteira():
-    """Analisa a distribuição atual da carteira e compara com recomendações"""
-    try:
-        usuario_id = request.args.get('usuario_id', 1, type=int)
-        perfil = request.args.get('perfil', 'moderado')
-        
-        # Obter ativos atuais
-        ativos = ativo_service.listar(usuario_id)
-        
-        # Analisar distribuição atual
-        distribuicao_atual = RecomendacaoService.analisar_carteira_atual(ativos)
-        
-        # Obter recomendações ideais
-        recomendacoes_ideais = RecomendacaoService.obter_recomendacoes(perfil)
-        
-        # Calcular diferenças
-        diferencas = {}
-        for categoria in recomendacoes_ideais:
-            atual = distribuicao_atual.get(categoria, 0)
-            ideal = recomendacoes_ideais[categoria]
-            diferencas[categoria] = round(ideal - atual, 1)
-        
-        return jsonify({
-            'success': True,
-            'distribuicao_atual': distribuicao_atual,
-            'recomendacoes_ideais': recomendacoes_ideais,
-            'diferencas': diferencas,
-            'total_ativos': len(ativos)
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-@api.route('/desempenho', methods=['GET'])
-def obter_desempenho():
-    """Obtém dados de desempenho da carteira"""
-    try:
-        usuario_id = request.args.get('usuario_id', 1, type=int)
-        tipo_filtro = request.args.get('tipo')
-        
-        ativos = ativo_service.listar(usuario_id)
-        
-        # Filtrar por tipo se especificado
-        if tipo_filtro and tipo_filtro != 'todos':
-            ativos = [a for a in ativos if tipo_filtro.lower() in a['tipo'].lower()]
-        
-        # Calcular métricas de desempenho
-        if not ativos:
-            return jsonify({
-                'success': True,
-                'desempenho': {
-                    'valor_total': 0,
-                    'rentabilidade_media': 0,
-                    'melhor_ativo': None,
-                    'pior_ativo': None,
-                    'total_ativos': 0
-                }
-            })
-        
-        rentabilidades = [a['rentabilidade'] for a in ativos]
-        melhor_ativo = max(ativos, key=lambda x: x['rentabilidade'])
-        pior_ativo = min(ativos, key=lambda x: x['rentabilidade'])
-        
-        desempenho = {
-            'valor_total': round(sum(a['valor_total'] for a in ativos), 2),
-            'valor_investido': round(sum(a['valor_investido'] for a in ativos), 2),
-            'rentabilidade_media': round(sum(rentabilidades) / len(rentabilidades), 2),
-            'melhor_ativo': {
-                'nome': melhor_ativo['nome'],
-                'rentabilidade': round(melhor_ativo['rentabilidade'], 2)
-            },
-            'pior_ativo': {
-                'nome': pior_ativo['nome'],
-                'rentabilidade': round(pior_ativo['rentabilidade'], 2)
-            },
-            'total_ativos': len(ativos),
-            'ativos_positivos': len([a for a in ativos if a['rentabilidade'] > 0]),
-            'ativos_negativos': len([a for a in ativos if a['rentabilidade'] < 0])
-        }
-        
-        return jsonify({
-            'success': True,
-            'desempenho': desempenho
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-@api.route('/precos-estaticos', methods=['GET'])
-def obter_precos_estaticos():
-    """Retorna lista de preços estáticos disponíveis"""
-    try:
-        precos = PrecosService.obter_precos_estaticos()
-        return jsonify({
-            'success': True,
-            'precos': precos,
-            'total': len(precos)
-        })
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
-
-def simular_preco_ativo(nome: str, preco_base: float) -> float:
-    """Simula um novo preço para um ativo"""
-    precos_estaticos = PrecosService.obter_precos_estaticos()
-    nome_upper = nome.upper()
+def obter_minhas_recomendacoes():
+    """Retorna recomendações simples baseadas no perfil"""
+    perfil = request.args.get('perfil', 'moderado')
     
-    if nome_upper in precos_estaticos:
-        # Adicionar pequena variação ao preço estático
-        preco_estatico = precos_estaticos[nome_upper]
-        variacao = random.uniform(-0.05, 0.05)  # ±5%
-        return round(preco_estatico * (1 + variacao), 2)
-    else:
-        # Simular variação baseada no preço base
-        return PrecosService.simular_variacao_preco(preco_base, 0.1)
-
-# Tratamento de erros
-@api.errorhandler(404)
-def not_found(error):
+    # Recomendações bem simples
+    recomendacoes_por_perfil = {
+        'conservador': [
+            {'categoria': 'Renda Fixa', 'descricao': 'CDB, Tesouro Direto, Poupança', 'porcentagem': 70},
+            {'categoria': 'Fundos Imobiliários', 'descricao': 'FIIs para renda mensal', 'porcentagem': 20},
+            {'categoria': 'Ações', 'descricao': 'Ações de empresas sólidas', 'porcentagem': 10}
+        ],
+        'moderado': [
+            {'categoria': 'Renda Fixa', 'descricao': 'Base segura da carteira', 'porcentagem': 50},
+            {'categoria': 'Ações', 'descricao': 'Crescimento a longo prazo', 'porcentagem': 30},
+            {'categoria': 'FIIs', 'descricao': 'Renda passiva mensal', 'porcentagem': 15},
+            {'categoria': 'Outros', 'descricao': 'ETFs, criptos (pouco)', 'porcentagem': 5}
+        ],
+        'arrojado': [
+            {'categoria': 'Ações', 'descricao': 'Foco em crescimento', 'porcentagem': 50},
+            {'categoria': 'Renda Fixa', 'descricao': 'Reserva de emergência', 'porcentagem': 25},
+            {'categoria': 'Investimentos Alternativos', 'descricao': 'Criptos, REITs, ETFs', 'porcentagem': 15},
+            {'categoria': 'FIIs', 'descricao': 'Diversificação', 'porcentagem': 10}
+        ]
+    }
+    
+    recomendacoes = recomendacoes_por_perfil.get(perfil, recomendacoes_por_perfil['moderado'])
+    
     return jsonify({
-        'success': False,
-        'error': 'Endpoint não encontrado'
+        'sucesso': True,
+        'perfil_escolhido': perfil,
+        'recomendacoes': recomendacoes,
+        'dica': 'Essas são sugestões gerais. Sempre estude antes de investir!'
+    })
+
+# Tratamento de erros simples
+@api.errorhandler(404)
+def nao_encontrado(erro):
+    return jsonify({
+        'sucesso': False,
+        'erro': 'Página não encontrada'
     }), 404
 
 @api.errorhandler(500)
-def internal_error(error):
+def erro_interno(erro):
     return jsonify({
-        'success': False,
-        'error': 'Erro interno do servidor'
+        'sucesso': False,
+        'erro': 'Erro interno do servidor'
     }), 500

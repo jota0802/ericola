@@ -1,68 +1,57 @@
 from flask import Flask, request, jsonify
-from flask_cors import CORS
-from simple_routes import api
 import os
 from datetime import datetime
 
 def create_app():
-    """Factory function para criar a aplicação Flask simplificada"""
+    """Aplicação Flask super simples para iniciantes"""
     app = Flask(__name__)
     
     # Configurações básicas
-    app.config['SECRET_KEY'] = 'investimentos-app-2024'
+    app.config['SECRET_KEY'] = 'meu-app-investimentos'
     app.config['DEBUG'] = True
     
-    # Habilitar CORS para permitir requests do frontend
-    CORS(app, origins=['*'])  # Permitir todas as origens em desenvolvimento
-    
     # Registrar rotas da API
+    from simple_routes import api
     app.register_blueprint(api, url_prefix='/api')
     
-    # Rota raiz com informações da API
+    # Página principal com informações
     @app.route('/')
     def index():
         return jsonify({
-            'app': 'Monitor de Investimentos',
-            'version': '1.0.0',
-            'status': 'online',
-            'database': 'JSON',
-            'timestamp': datetime.now().isoformat(),
-            'endpoints': {
-                'health': '/api/health',
-                'ativos': '/api/ativos',
-                'calcular_lucro': '/api/calcular-lucro',
-                'recomendacoes': '/api/recomendacoes',
-                'analise_carteira': '/api/analise-carteira',
-                'desempenho': '/api/desempenho',
-                'precos_estaticos': '/api/precos-estaticos'
-            },
-            'frontend_url': 'Abrir index.html no navegador'
+            'mensagem': '💰 Monitor de Investimentos - API Simples',
+            'versao': '1.0.0',
+            'status': 'funcionando',
+            'data': datetime.now().strftime('%d/%m/%Y %H:%M'),
+            'instrucoes': 'Abra o arquivo frontend/index.html no navegador',
+            'endpoints_disponiveis': [
+                'GET /api/health - Verificar se está funcionando',
+                'GET /api/ativos - Ver sua carteira',
+                'POST /api/ativos - Adicionar novo investimento',
+                'DELETE /api/ativos/{id} - Remover investimento',
+                'POST /api/calcular-lucro - Calcular lucro real'
+            ]
         })
-    
-    # Middleware para logging simples
-    @app.before_request
-    def log_request():
-        print(f"📡 {request.method} {request.path}")
     
     return app
 
 if __name__ == '__main__':
-    # Criar diretório de dados se não existir
+    # Criar pasta de dados se não existir
     if not os.path.exists('data'):
         os.makedirs('data')
+        print("📁 Pasta 'data' criada para armazenar seus investimentos")
     
     app = create_app()
     
-    print("🚀 Iniciando Monitor de Investimentos")
-    print("📊 Backend simplificado com JSON")
-    print("🎨 Frontend com Work Sans")
-    print("🌐 Servidor: http://127.0.0.1:5000")
-    print("📄 Frontend: Abrir frontend/index.html no navegador")
-    print("-" * 50)
+    print("=" * 50)
+    print("� MONITOR DE INVESTIMENTOS INICIANDO...")
+    print("=" * 50)
+    print("🌐 API funcionando em: http://127.0.0.1:5000")
+    print("� Frontend: Abra frontend/index.html no navegador")
+    print("💡 Dica: Deixe esta janela aberta enquanto usa o app")
+    print("=" * 50)
     
     app.run(
         host='127.0.0.1',
         port=5000,
-        debug=True,
-        threaded=True
+        debug=True
     )
